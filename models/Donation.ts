@@ -11,18 +11,19 @@ export interface IDonation extends mongoose.Document {
   /** Sticker price in USD — exactly what the donor entered. */
   amountUSD: number;
   /**
-   * Exact amount Razorpay charged, in the smallest currency subunit —
-   * paise for INR charges (e.g. 239800 = ₹2,398), US cents for USD charges.
-   * Same convention as Razorpay's own `amount` field; `chargeCurrency`
-   * tells you which subunit it is.
+   * ALWAYS INR paise, for single-currency bookkeeping.
+   * - INR charge: exact paise Razorpay charged (e.g. 239800 = ₹2,398).
+   * - USD charge: INR-paise equivalent at the charge-time fxRate
+   *   (e.g. $5 @ 95.93 → 48000). Razorpay settles USD to INR at its own
+   *   rate, so for USD this is the bookkeeping equivalent, not the charged
+   *   cents — the exact charge is amountUSD × 100 cents by definition.
    */
   paise: number;
   chargeCurrency: ChargeCurrency;
   /**
-   * USD→INR rate applied for INR charges (live rate, or the hardcoded
-   * fallback). With amountUSD + fxRate + paise you can always reconstruct
-   * exactly what the donor entered and what paise we charged.
-   * Undefined for USD charges (rate 1 by definition).
+   * USD→INR rate applied (live rate, or the hardcoded fallback). Always
+   * stored: with amountUSD + fxRate + paise you can reconstruct exactly
+   * what the donor entered and what paise value was booked.
    */
   fxRate?: number;
   receipt: string;

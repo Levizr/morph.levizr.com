@@ -10,6 +10,7 @@ import { getUsdToInrRate } from "@/lib/fx";
 import {
   isValidAmountUSD,
   toSubunits,
+  usdToInr,
   type ChargeCurrency,
 } from "@/lib/sponsor";
 
@@ -52,10 +53,14 @@ export async function POST(req: Request) {
     contact: cleanString(body.contact, 30),
   };
 
-  // Live rate for INR charges (cached 12h, hardcoded fallback).
-  // The applied rate is stored on the donation for a full audit trail.
+  // Live rate (cached 12h, hardcoded fallback). `paise` is ALWAYS INR
+  // for bookkeeping: exact charged paise for INR, fx-derived INR
+  // equivalent for USD. Razorpay itself is still charged exact subunits
+  // (cents/paise) via chargeSubunits below.
   const { rate: fxRate } = await getUsdToInrRate();
   const chargeSubunits = toSubunits(amountUSD, currency, fxRate);
+  const paise =
+    currency === "INR" ? chargeSubunits : usdToInr(amountUSD, fxRate) * 100;
   const razorpay = getRazorpay();
   if (!razorpay) {
     return NextResponse.json({ error: NOT_CONFIGURED }, { status: 503 });
@@ -88,9 +93,9 @@ export async function POST(req: Request) {
     await Donation.create({
       ...donor,
       amountUSD,
-      paise: chargeSubunits,
+      paise,
       chargeCurrency: currency,
-      fxRate: currency === "INR" ? fxRate : undefined,
+      fxRate,
       receipt,
       razorpayOrderId: order.id,
       status: "created",

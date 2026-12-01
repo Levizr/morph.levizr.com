@@ -47,6 +47,21 @@ Checkout collects the payment → `POST /api/sponsor/verify` checks the
 HMAC-SHA256 signature and marks it `paid` → `GET /api/sponsor/donors`
 powers the supporters strip.
 
+Each Mongo `donations` record keeps the full money trail — `paise` is
+**always INR** for single-currency bookkeeping:
+
+```json
+{ "amountUSD": 5, "paise": 48000, "chargeCurrency": "USD", "fxRate": 95.93, "status": "paid" }
+{ "amountUSD": 5, "paise": 48000, "chargeCurrency": "INR", "fxRate": 95.93, "status": "paid" }
+```
+
+- `amountUSD` — exactly what the donor entered ($ always)
+- `paise` — INR paise booked: exact charged paise for INR; fx-derived
+  equivalent (`round(USD × rate) × 100`) for USD, since Razorpay settles
+  USD to INR at its own rate
+- `chargeCurrency` / `fxRate` — how it was charged and at what rate, so
+  entered-vs-booked always reconciles
+
 Dashboard checklist: enable **international payments** and the **USD**
 currency on the Razorpay account so foreign cards can pay USD orders
 (they settle to INR automatically); INR orders work with UPI, cards, and
