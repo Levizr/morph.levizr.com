@@ -1,0 +1,102 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.0.json",
+  "version": "v1.1.0",
+  "entity": {
+    "type": "individual",
+    "role": "owner",
+    "name": "PIYUSH",
+    "email": "piyush.levizr@gmail.com",
+    "phone": "",
+    "description": "Independent systems and developer tools programmer based in India. Creator and lead maintainer of Morph (under my unincorporated project handle Levizr). Building Morph full time as an open source lightweight alternative to the various browser based desktop frameworks which are out there.",
+    "webpageUrl": {
+      "url": "https://morph.levizr.com"
+    }
+  },
+  "projects": [
+    {
+      "guid": "morph",
+      "name": "Morph",
+      "description": "Morph is an open source desktop app framework and compiler that takes your standard JSX, TypeScript and CSS (.mx files) and compiles them directly into C++23 and standalone native OpenGL binaries under 1 MB with zero Chromium or OS WebView runtime overhead. It's a world of difference to Electron (100mb+ installers, huge idle RAM) or any of the various Webview wrappers which suffer from cross platform rendering drift. Morph compiles your UI and styling ahead of time with dead code elimination and zero cost C++23 FFI to produce very fast, very low memory footprint native desktop apps on Linux, Windows and macOS.",
+      "webpageUrl": {
+        "url": "https://morph.levizr.com"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/Levizr/morph",
+        "wellKnown": "https://github.com/Levizr/morph/blob/main/.well-known/funding-manifest-urls"
+      },
+      "licenses": [
+        "spdx:Apache-2.0"
+      ],
+      "tags": [
+        "developer-tools",
+        "gui",
+        "desktop",
+        "compiler",
+        "rust",
+        "cpp",
+        "opengl",
+        "cross-platform"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "personal-bank",
+        "type": "bank",
+        "address": "",
+        "description": "Direct Indian bank transfer (NEFT/IMPS/RTGS) to my personal bank account. Bank account and PAN details will be shared privately upon grant approval."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "morph-3m-team-grant",
+        "status": "active",
+        "name": "Morph 3-Month Core Team Grant (2 Devs + Maintainer + CI)",
+        "description": "Fund a 3 month sprint to get Morph to a stable public beta under Apache 2.0.\n\nBudget Breakdown (Total: INR 4,50,000 for 3 months):\n- 2 Contract Systems/UI Developers (Rust compiler & C++23/OpenGL runtime): INR 1,20,000/month x 3 = INR 3,60,000 (INR 60,000/month per developer)\n- Lead Maintainer Stipend (Piyush): INR 20,000/month x 3 = INR 60,000\n- Cross-OS CI Runners (macOS/Windows/Linux builds) & Testing Infra: INR 10,000/month x 3 = INR 30,000\n\nMilestone Plan (disbursed on verified GitHub deliverables):\n1. Month 1 (INR 1,50,000) — Compiler & Cross-OS Stability: Harden morphc (Oxc + lightningcss to C++23 codegen), fix Windows/macOS/Linux build parity, and ship automated CI regression tests.\n2. Month 2 (INR 1,50,000) — Accessibility & Compile-Time SVG: Implement native keyboard focus traversal (Tab/Shift+Tab, :focus-visible, semantic roles/landmarks) and lightweight compile-time SVG icon rendering.\n3. Month 3 (INR 1,50,000) — Benchmarks & Showcase Apps: Publish a reproducible open-source benchmark suite (binary size, cold start, RAM vs. Electron/Tauri), 2 open-source desktop apps built with Morph, complete docs, and a public quarterly update for the community.",
+        "amount": 450000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "personal-bank"
+        ]
+      },
+      {
+        "guid": "morph-monthly-payroll",
+        "status": "active",
+        "name": "Monthly Core Development & Payroll Support",
+        "description": "Ongoing monthly support covering 2 core developers (INR 1,20,000/month), maintainer stipend (INR 20,000/month), and cross-OS build/testing infrastructure (INR 10,000/month).",
+        "amount": 150000,
+        "currency": "INR",
+        "frequency": "monthly",
+        "channels": [
+          "personal-bank"
+        ]
+      },
+      {
+        "guid": "morph-global-grant-usd",
+        "status": "active",
+        "name": "Global Open-Source Grant (6-Month Roadmap)",
+        "description": "6-month international FOSS grant (e.g., FLOSS/fund) covering 2 full-time Rust/C++ developers, maintainer stipend, macOS/Windows CI runners, and accessibility/SVG milestones for Morph v1.0.",
+        "amount": 15000,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": [
+          "personal-bank"
+        ]
+      },
+      {
+        "guid": "community-support",
+        "status": "active",
+        "name": "General Open-Source Support",
+        "description": "Flexible one-time contribution of any amount to support ongoing Morph compiler development, documentation, and CI infrastructure.",
+        "amount": 0,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "personal-bank"
+        ]
+      }
+    ]
+  }
+}
