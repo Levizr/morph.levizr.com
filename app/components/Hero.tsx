@@ -8,9 +8,8 @@ import { InstallCommands } from "./InstallCommands";
 import { copyToClipboard } from "@/lib/clipboard";
 import { fadeUp, smooth } from "@/lib/animations";
 
-const heroCode = `import { CSS, morphState } from 'morph'
-
-CSS.load("./style.css")
+const heroCode = `import { morphState } from 'morph'
+import "./style.css"
 
 export const windowConfig = {
   title: "Counter",

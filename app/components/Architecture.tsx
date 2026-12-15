@@ -25,7 +25,7 @@ const steps = [
   {
     icon: Search,
     label: "Parse",
-    desc: "Tree-sitter AST",
+    desc: "Oxc JSX/TS + CSS AST",
     color: "text-blue-500",
     bg: "bg-blue-500/10",
     border: "border-blue-500/20",
@@ -43,7 +43,7 @@ const steps = [
   {
     icon: LayoutGrid,
     label: "Layout",
-    desc: "Box model + Flexbox",
+    desc: "Box model + Flex/Grid",
     color: "text-emerald-500",
     bg: "bg-emerald-500/10",
     border: "border-emerald-500/20",
@@ -52,7 +52,7 @@ const steps = [
   {
     icon: Cpu,
     label: "Codegen",
-    desc: "C++ via Jinja2",
+    desc: "C++ via Tera",
     color: "text-amber-500",
     bg: "bg-amber-500/10",
     border: "border-amber-500/20",
@@ -184,9 +184,9 @@ export function Architecture() {
               <div className="relative z-10">
                 <h3 className="text-xl font-bold mb-3">Dev Mode</h3>
                 <p className="text-sm text-muted mb-6 leading-relaxed">
-                  File changes trigger incremental recompilation. The IR is sent over a Unix
-                  socket to a pre-compiled dev runtime. Only the logic shared library is
-                  recompiled and hot-swapped via{" "}
+                  File changes trigger incremental recompilation. The IR is pushed
+                  over loopback TCP to a pre-compiled dev runtime. When logic changes,
+                  a shared logic library is rebuilt and hot-swapped via{" "}
                   <code className="px-1.5 py-0.5 rounded bg-surface text-foreground text-xs font-mono">
                     dlopen
                   </code>{" "}
@@ -220,13 +220,14 @@ export function Architecture() {
               <div className="relative z-10">
                 <h3 className="text-xl font-bold mb-3">Build Mode</h3>
                 <p className="text-sm text-muted mb-6 leading-relaxed">
-                  Full compilation to a standalone native binary. TypeScript is translated to
-                  C++ via tree-sitter. Jinja2 templates emit optimized C++ code with
-                  feature-based dead code elimination. Optional UPX compression.
+                  Full compilation to a standalone native binary. JavaScript/TypeScript
+                  is translated to C++ via Oxc + morpher, CSS is resolved with
+                  lightningcss, and Tera templates emit optimized C++ with
+                  feature-based dead code elimination. UPX compression is on by default.
                 </p>
                 <div className="flex items-center gap-2 text-sm font-mono text-accent">
                   <span className="w-2 h-2 rounded-full bg-amber-500" />
-                  morph build --static --upx
+                  morph build --static
                 </div>
               </div>
             </motion.div>

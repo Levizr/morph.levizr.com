@@ -11,9 +11,8 @@ const tabs = [
     id: "app",
     label: "App.mx",
     language: "tsx" as const,
-    code: `import { CSS, morphState } from 'morph'
-
-CSS.load("style.css")
+    code: `import { morphState } from 'morph'
+import "./style.css"
 
 export const windowConfig = {
   title: "Counter",

@@ -166,4 +166,16 @@ lib/
   docs-search.ts  # search index builder
   clipboard.ts    # copy-to-clipboard with mobile fallback
   useIsMobile.ts  # mobile detection hook
+public/
+  install.sh      # copy of Levizr/morph/install.sh served at /install.sh
+```
+
+## Install Script
+
+`public/install.sh` is served at `https://morph.levizr.com/install.sh` and must
+stay in sync with `install.sh` in the `Levizr/morph` repo. After changing the
+installer in `morph`, copy it here and push:
+
+```bash
+cp ../morph/install.sh public/install.sh
 ```

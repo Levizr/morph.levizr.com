@@ -9,6 +9,7 @@ import {
   Package,
   Terminal,
   MonitorCheck,
+  Rocket,
 } from "lucide-react";
 import { Navbar } from "@/app/components/Navbar";
 import { Footer } from "@/app/components/Footer";
@@ -24,7 +25,13 @@ function GithubIcon({ className }: { className?: string }) {
 
 const CARGO_CMD = "cargo install morphc";
 const CURL_CMD = "curl -fsSL https://morph.levizr.com/install.sh | sh";
+const PIN_CMD =
+  "curl -fsSL https://morph.levizr.com/install.sh | MORPH_VERSION=0.5.1 sh";
+const VERIFY_CMD = "grep morph-linux-x64.tar.gz checksums.txt | sha256sum -c -";
 const DOCTOR_CMD = "morph doctor";
+const NEW_CMD = "morph new my-app && cd my-app";
+const INSTALL_RUNTIME_CMD = "morph install";
+const DEV_CMD = "morph dev";
 const SOURCE_CMD = "git clone https://github.com/Levizr/morph.git";
 
 function CommandBox({ cmd, label }: { cmd: string; label: string }) {
@@ -143,8 +150,8 @@ export default function DownloadPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
-              Pick your way in — Cargo, the one-line installer, or a prebuilt
-              binary straight from GitHub releases.
+              Pick your way in — a checksum-verified one-line installer,
+              Cargo, or a prebuilt binary straight from GitHub releases.
             </motion.p>
           </div>
         </section>
@@ -156,13 +163,16 @@ export default function DownloadPage() {
               icon={Terminal}
               title="One-line installer"
               badge="Fastest"
-              description="Auto-detects your platform and installs the latest prebuilt morph binary to ~/.local/bin. Pin a version with MORPH_VERSION or change the dir with MORPH_INSTALL_DIR."
+              description="Auto-detects Linux (x64/arm64), macOS (arm64), or Windows (x64), resolves the highest compiler release, verifies the archive against the release's checksums.txt, and refuses to install on a mismatch. Installs to ~/.local/bin."
             >
               <CommandBox cmd={CURL_CMD} label="curl installer" />
+              <CommandBox cmd={PIN_CMD} label="pinned installer" />
               <p className="text-xs text-muted">
-                Installs the <span className="font-mono text-foreground">morph</span> binary
-                and prints PATH setup if <span className="font-mono">~/.local/bin</span> is
-                missing from your PATH.
+                No Rust toolchain required. Change the install directory with{" "}
+                <span className="font-mono text-foreground">MORPH_INSTALL_DIR</span>.
+                Prints PATH setup if{" "}
+                <span className="font-mono">~/.local/bin</span> is missing from
+                your PATH.
               </p>
             </OptionCard>
 
@@ -170,17 +180,20 @@ export default function DownloadPage() {
               index={1}
               icon={Package}
               title="Install with Cargo"
-              description="The morphc crate compiles to the morph binary. First build takes 1–2 minutes; after that everything is instant. Required on Intel Macs where no prebuilt binary exists."
+              description="The morphc crate is published on crates.io and compiles to the morph binary. Requires Rust 1.85+. First build takes 1–2 minutes; after that everything is instant. Required on Intel Macs where no prebuilt binary exists."
             >
               <CommandBox cmd={CARGO_CMD} label="cargo install" />
               <p className="text-xs text-muted">
-                Package <span className="font-mono text-foreground">morphc</span> provides
-                binary <span className="font-mono text-foreground">morph</span>. Or build
-                the latest from source with{" "}
+                Package <span className="font-mono text-foreground">morphc</span>{" "}
+                provides the{" "}
+                <span className="font-mono text-foreground">morph</span> binary.
+                Or build the latest from source with{" "}
                 <span className="font-mono text-foreground">
                   cargo install --path crates/morphc
                 </span>
-                .
+                . The workspace libraries (morph-parser, morph-ir,
+                morph-codegen, morph-build, morph-cache, morpher,
+                morph-config) are published on crates.io too.
               </p>
             </OptionCard>
 
@@ -189,7 +202,7 @@ export default function DownloadPage() {
               icon={GithubIcon}
               title="Prebuilt binaries"
               badge="GitHub releases"
-              description="Grab morph-{os}-{arch}.tar.gz directly, drop the morph binary on your PATH. No installer, no build step."
+              description="Grab morph-{os}-{arch}.tar.gz and checksums.txt from the release, verify the archive, and drop the morph binary on your PATH. No installer, no build step."
             >
               <div className="overflow-hidden rounded-xl border border-border">
                 <div className="divide-y divide-border font-mono text-xs sm:text-sm">
@@ -198,6 +211,7 @@ export default function DownloadPage() {
                     "morph-linux-arm64.tar.gz",
                     "morph-macos-arm64.tar.gz",
                     "morph-windows-x64.tar.gz",
+                    "checksums.txt",
                   ].map((file) => (
                     <div
                       key={file}
@@ -208,6 +222,7 @@ export default function DownloadPage() {
                   ))}
                 </div>
               </div>
+              <CommandBox cmd={VERIFY_CMD} label="verify checksum" />
               <a
                 href="https://github.com/Levizr/morph/releases"
                 target="_blank"
@@ -218,7 +233,15 @@ export default function DownloadPage() {
                 Open releases
               </a>
               <p className="text-xs text-muted">
-                Intel Macs have no prebuilt binary — use Cargo there instead.
+                Every release publishes SHA-256 hashes in checksums.txt. On
+                macOS use{" "}
+                <span className="font-mono text-foreground">
+                  shasum -a 256 -c -
+                </span>
+                ; on Windows compare{" "}
+                <span className="font-mono text-foreground">Get-FileHash</span>{" "}
+                with checksums.txt. Intel Macs have no prebuilt binary — use
+                Cargo there instead.
               </p>
             </OptionCard>
 
@@ -226,14 +249,34 @@ export default function DownloadPage() {
               index={3}
               icon={MonitorCheck}
               title="Verify your system"
-              description="Check your C++ toolchain, CMake, GLFW, OpenGL, FreeType, and HarfBuzz in one shot."
+              description="Check your C++23 compiler, CMake, make, pkg-config, GLFW, OpenGL/X11, FreeType, and HarfBuzz in one shot."
             >
               <CommandBox cmd={DOCTOR_CMD} label="morph doctor" />
               <p className="text-xs text-muted">
                 Add <span className="font-mono text-foreground">-v</span> for detailed
-                version info. Clone the source anytime with:
+                version info, or{" "}
+                <span className="font-mono text-foreground">-y</span> to
+                auto-install missing packages with your package manager. Clone
+                the source anytime with:
               </p>
               <CommandBox cmd={SOURCE_CMD} label="git clone" />
+            </OptionCard>
+
+            <OptionCard
+              index={4}
+              icon={Rocket}
+              title="Create your first app"
+              description="Scaffold a project, download its pinned C++ runtime, and launch the hot-reload window. Update later with morph update --self and morph update --runtime."
+            >
+              <CommandBox cmd={NEW_CMD} label="create a project" />
+              <CommandBox cmd={INSTALL_RUNTIME_CMD} label="install runtime" />
+              <CommandBox cmd={DEV_CMD} label="start dev mode" />
+              <p className="text-xs text-muted">
+                morph new offers to install the runtime interactively (default:
+                yes). Run morph install if you skip that prompt or pass -y —
+                morph dev and morph build require the runtime to be cached
+                first. Commit morph.lock.
+              </p>
             </OptionCard>
           </div>
         </section>
